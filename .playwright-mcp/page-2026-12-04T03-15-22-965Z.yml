@@ -1,0 +1,47 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - region "Live market ticker" [ref=e3]:
+      - generic [ref=e4]: DELAYED
+      - button "Pause ticker scroll" [ref=e12]
+    - banner [ref=e16]:
+      - generic [ref=e17]:
+        - link "NarkhNama" [ref=e18] [cursor=pointer]:
+          - /url: /
+        - navigation "Market sections" [ref=e23]:
+          - link "Overview" [ref=e24] [cursor=pointer]:
+            - /url: /
+          - link "Gold & Silver" [ref=e25] [cursor=pointer]:
+            - /url: /gold-silver
+          - link "Currency" [ref=e26] [cursor=pointer]:
+            - /url: /currency
+          - link "Fuel" [ref=e27] [cursor=pointer]:
+            - /url: /fuel
+          - link "Crypto" [ref=e28] [cursor=pointer]:
+            - /url: /crypto
+          - link "PSX" [ref=e29] [cursor=pointer]:
+            - /url: /psx
+        - generic [ref=e30]:
+          - button "Switch to light theme" [ref=e31]
+          - button "Data status" [ref=e38]
+    - main [ref=e41]:
+      - generic [ref=e42]: Sample data
+      - generic [ref=e43]:
+        - heading "Gold & Silver" [level=1] [ref=e44]
+        - paragraph [ref=e45]: International spot prices and Pakistan sarafa rates per tola and per 10 grams.
+      - generic [ref=e46]:
+        - generic "Loading market data" [ref=e47]
+        - generic "Loading market data" [ref=e67]
+      - generic [ref=e81]:
+        - paragraph [ref=e82]: Rates are for information only. Confirm with your dealer or bank before trading.
+        - paragraph
+  - generic [ref=e85]:
+    - generic [ref=e86]: Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position.
+    - generic [ref=e88]:
+      - button "Open Next.js Dev Tools" [ref=e89]
+      - status [ref=e93]:
+        - generic [ref=e96]:
+          - text: Compiling
+          - generic [ref=e97]:
+            - generic [ref=e98]: .
+            - generic [ref=e99]: .
+            - generic [ref=e100]: .
