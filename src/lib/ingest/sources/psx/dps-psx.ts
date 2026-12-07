@@ -1,21 +1,46 @@
-import { fetchJson } from "../../http";
+import { load } from "cheerio";
+import { fetchText, fetchJson } from "../../http";
 import type { NormalizedRate, SourceAdapter } from "../../types";
 
 /**
  * dps.psx.com.pk — official PSX data portal, no key.
  *
- * KNOWN ISSUE (verified 2026-12-04): the zone rotates nodes and some return
- * 404 for every data route while serving the site fine; others return 503
- * maintenance. The adapter tries the documented endpoints and lets the
- * runner keep the last good value (shown as stale) when all fail.
+ * The JSON endpoints (/timeseries/eod, /market-watch) rotate broken nodes
+ * and frequently 404. The /indices page is server-rendered and reliably
+ * contains the KSE-100 row, so it is the primary parse target; the EOD
+ * JSON endpoint is kept as an in-adapter fallback.
  *
- * Endpoints (per psx-dps project docs):
- *   GET /timeseries/eod/KSE100  → daily bars for the index
- *   GET /market-watch           → live board snapshot
+ * /indices table columns: Index | High | Low | Current | Change | %Change
  */
 
 const BASE = "https://dps.psx.com.pk";
 const SOURCE = "dps.psx.com.pk";
+
+export interface KseQuote {
+  current: number;
+  change: number | null;
+  changePercent: number | null;
+}
+
+/** Parse the server-rendered /indices page for the KSE100 row. */
+export function parseIndicesPage(html: string): KseQuote | null {
+  const $ = load(html);
+  const cells = $('a[data-code="KSE100"]')
+    .closest("tr")
+    .find("td[data-order]")
+    .map((_, td) => Number($(td).attr("data-order")))
+    .get()
+    .filter((n) => Number.isFinite(n));
+  // [High, Low, Current, Change, %Change]
+  if (cells.length < 5) return null;
+  const [, , current, change, changePercent] = cells;
+  if (current === undefined || current <= 0) return null;
+  return {
+    current,
+    change: change ?? null,
+    changePercent: changePercent ?? null,
+  };
+}
 
 interface EodPoint {
   close: number;
@@ -60,9 +85,29 @@ export function parseEodSeries(data: unknown): EodPoint[] {
   return points;
 }
 
-async function fetchKse100Eod(): Promise<EodPoint[]> {
+async function fetchKseQuote(): Promise<KseQuote> {
+  // 1) Server-rendered indices page (most reliable).
+  try {
+    const html = await fetchText(`${BASE}/indices`);
+    const quote = parseIndicesPage(html);
+    if (quote) return quote;
+  } catch {
+    // fall through to EOD endpoint
+  }
+
+  // 2) EOD JSON endpoint.
   const data = await fetchJson<unknown>(`${BASE}/timeseries/eod/KSE100`);
-  return parseEodSeries(data);
+  const points = parseEodSeries(data);
+  const latest = points.at(-1);
+  if (!latest) throw new Error("dps.psx.com.pk: no KSE100 data parsed");
+  const prev = points.length > 1 ? points.at(-2) : null;
+  const change = prev ? latest.close - prev.close : null;
+  return {
+    current: latest.close,
+    change,
+    changePercent:
+      prev && prev.close > 0 ? ((change ?? 0) / prev.close) * 100 : null,
+  };
 }
 
 export const psxKse100: SourceAdapter = {
@@ -70,18 +115,7 @@ export const psxKse100: SourceAdapter = {
   role: "primary",
   sourceName: SOURCE,
   async fetchRates(): Promise<NormalizedRate[]> {
-    const points = await fetchKse100Eod();
-    const latest = points.at(-1);
-    if (!latest) {
-      throw new Error("dps.psx.com.pk: no KSE100 points parsed");
-    }
-    const prev = points.length > 1 ? points.at(-2) : null;
-    const changeValue = prev ? latest.close - prev.close : null;
-    const changePercent =
-      prev && prev.close > 0
-        ? (changeValue! / prev.close) * 100
-        : null;
-
+    const quote = await fetchKseQuote();
     return [
       {
         symbol: "KSE100",
@@ -93,9 +127,10 @@ export const psxKse100: SourceAdapter = {
         buyPrice: null,
         sellPrice: null,
         priceUsd: null,
-        pricePkr: latest.close,
-        changeValue,
-        changePercent,
+        pricePkr: quote.current,
+        // Source-published daily change wins (run-job keeps it).
+        changeValue: quote.change,
+        changePercent: quote.changePercent,
         sourceName: SOURCE,
         isEstimated: false,
         effectiveDate: null,

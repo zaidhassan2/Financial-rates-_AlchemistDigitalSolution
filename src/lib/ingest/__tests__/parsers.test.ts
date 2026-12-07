@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseBullionPage, parseEffectiveDate } from "../sources/metals/forex-pk";
 import { parseRateTable } from "../sources/currency/forex-com-pk";
-import { parseEodSeries } from "../sources/psx/dps-psx";
+import { parseIndicesPage, parseEodSeries } from "../sources/psx/dps-psx";
 
 function fixture(name: string): string {
   return readFileSync(path.join(process.cwd(), "tests/fixtures", name), "utf8");
@@ -56,6 +56,30 @@ describe("forex.com.pk rate table parser", () => {
       "<table><tr><td>Thai Bhat</td><td>8.14</td><td>8.16</td></tr></table>"
     );
     expect(rows).toHaveLength(0);
+  });
+});
+
+describe("PSX /indices page parser", () => {
+  it("extracts KSE100 current, change and %change", () => {
+    const html = fixture("psx-indices-row.html");
+    const q = parseIndicesPage(html);
+    expect(q).not.toBeNull();
+    expect(q!.current).toBeCloseTo(171835.65, 2);
+    expect(q!.change).toBeCloseTo(-1953.65, 1);
+    expect(q!.changePercent).toBeCloseTo(-1.1241, 3);
+  });
+
+  it("does not confuse KSE100PR with KSE100", () => {
+    const html = fixture("psx-indices-row.html") +
+      '<tr><td><a data-code="KSE100PR">KSE100PR</a></td>' +
+      '<td data-order="1">1</td><td data-order="2">2</td>' +
+      '<td data-order="3">3</td><td data-order="4">4</td>' +
+      '<td data-order="5">5</td></tr>';
+    expect(parseIndicesPage(html)!.current).toBeCloseTo(171835.65, 2);
+  });
+
+  it("returns null when row missing", () => {
+    expect(parseIndicesPage("<html>no table</html>")).toBeNull();
   });
 });
 
