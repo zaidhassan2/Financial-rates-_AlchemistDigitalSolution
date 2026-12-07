@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { parseBullionPage, parseEffectiveDate } from "../sources/metals/forex-pk";
 import { parseRateTable } from "../sources/currency/forex-com-pk";
 import { parseIndicesPage, parseEodSeries } from "../sources/psx/dps-psx";
+import { parseFuelPdfText, parseLongDate, parsePublicationList } from "../sources/fuel/ogra";
 
 function fixture(name: string): string {
   return readFileSync(path.join(process.cwd(), "tests/fixtures", name), "utf8");
@@ -80,6 +81,34 @@ describe("PSX /indices page parser", () => {
 
   it("returns null when row missing", () => {
     expect(parseIndicesPage("<html>no table</html>")).toBeNull();
+  });
+});
+
+describe("OGRA fuel parsers", () => {
+  it("parses notified prices from real PDF text", () => {
+    const text = fixture("ogra-fuel-pdf.txt");
+    const prices = parseFuelPdfText(text);
+    expect(prices).not.toBeNull();
+    expect(prices!.petrol).toBe(313.0);
+    expect(prices!.hsd).toBe(341.0);
+  });
+
+  it("finds latest publication link + effective date", () => {
+    const html = fixture("ogra-price-publications.html");
+    const pub = parsePublicationList(html);
+    expect(pub).not.toBeNull();
+    expect(pub!.pdfUrl).toContain("/download/18912");
+    expect(pub!.effectiveDate).toBe("2026-12-05");
+  });
+
+  it("parses long-form dates", () => {
+    expect(parseLongDate("December 05, 2026")).toBe("2026-12-05");
+    expect(parseLongDate("1st of January 2027")).toBeNull(); // needs month-first format
+    expect(parseLongDate(undefined)).toBeNull();
+  });
+
+  it("returns null on PDF text without prices", () => {
+    expect(parseFuelPdfText("no prices here")).toBeNull();
   });
 });
 

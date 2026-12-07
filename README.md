@@ -130,7 +130,7 @@ names are shared with the frontend and must not change.
 | Gold PKR (Sarafa) | forex.pk bullion page | spot × USD/PKR formula (estimated) |
 | Silver | gold-api.com | Swissquote public feed |
 | Currency | forex.com.pk open + interbank tables | open.er-api.com (single reference rate) |
-| Fuel | `config/fuel-fallback.json` (OGRA schedule) | — |
+| Fuel | OGRA notified prices PDF (`/price-publications`) | `config/fuel-fallback.json` static |
 | Crypto | CoinGecko | Kraken |
 | PSX | dps.psx.com.pk EOD feed | last good value → stale |
 
@@ -145,8 +145,9 @@ interbank rate.
 
 - `dps.psx.com.pk` rotates nodes and sometimes serves 404/503 — the runner
   keeps the last good value and shows it as `stale`.
-- No free machine-readable fuel API exists; fuel prices are static with an
-  `effective_date` until OGRA publishes a feed.
+- OGRA publishes notified petrol/diesel prices as PDFs (scraped automatically).
+  Kerosene and Light Diesel are not in that publication and remain static
+  config values until a source is found.
 - forex.pk publishes only 24K gold; other karats are proportional (k/24).
 - Sources with no history endpoint accumulate charts from first sync;
   `scripts/backfill.ts` fills crypto + FX history where available.
