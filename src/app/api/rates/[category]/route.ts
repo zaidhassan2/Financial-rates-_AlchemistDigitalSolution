@@ -18,7 +18,8 @@ export async function GET(
     const data = await getCategoryRates(category as Category);
     const all = [...data.international, ...data.pakistan];
     return okJson(data, latestUpdatedAt(all));
-  } catch {
+  } catch (e) {
+    console.error("[api] src/app/api/rates/[category]/route.ts:", e);
     return errJson("internal_error", "Failed to load rates.", 500);
   }
 }

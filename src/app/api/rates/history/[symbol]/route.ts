@@ -28,7 +28,8 @@ export async function GET(
     }
     const last = history.points.at(-1)?.recordedAt ?? null;
     return okJson(history, last);
-  } catch {
+  } catch (e) {
+    console.error("[api] src/app/api/rates/history/[symbol]/route.ts:", e);
     return errJson("internal_error", "Failed to load history.", 500);
   }
 }

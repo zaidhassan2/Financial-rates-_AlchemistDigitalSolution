@@ -12,7 +12,8 @@ export async function GET() {
       null
     );
     return okJson(items, latest);
-  } catch {
+  } catch (e) {
+    console.error("[api] src/app/api/ticker/route.ts:", e);
     return errJson("internal_error", "Failed to load ticker.", 500);
   }
 }

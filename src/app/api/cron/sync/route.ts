@@ -29,26 +29,27 @@ async function handle(req: Request) {
   const jobs = jobsForGroup(groupRaw as "fast" | "daily" | "all");
   const store = createRatesStore();
 
-  // Jobs are independent; run sequentially to be polite to sources.
-  // Safe to repeat: upserts are idempotent and history appends are
-  // timestamped, so close-together runs cannot corrupt data.
-  const results: JobResult[] = [];
-  for (const job of jobs) {
-    try {
-      results.push(await runJob(job as JobName, JOB_ADAPTERS[job as JobName], store));
-    } catch (e) {
-      results.push({
-        job: job as JobName,
-        status: "failed",
-        rates: [],
-        activeSource: null,
-        sourceRole: null,
-        recordsUpdated: 0,
-        errorMessage: e instanceof Error ? e.message : String(e),
-        executionMs: 0,
-      });
-    }
-  }
+  // Jobs are independent — run them in parallel. Safe to repeat: upserts
+  // are idempotent and history appends are timestamped, so close-together
+  // runs cannot corrupt data. Each adapter is capped at 8s inside runJob.
+  const results = await Promise.all(
+    jobs.map(async (job): Promise<JobResult> => {
+      try {
+        return await runJob(job as JobName, JOB_ADAPTERS[job as JobName], store);
+      } catch (e) {
+        return {
+          job: job as JobName,
+          status: "failed",
+          rates: [],
+          activeSource: null,
+          sourceRole: null,
+          recordsUpdated: 0,
+          errorMessage: e instanceof Error ? e.message : String(e),
+          executionMs: 0,
+        };
+      }
+    })
+  );
 
   const summary = results.map((r) => ({
     job: r.job,

@@ -16,7 +16,8 @@ export async function GET() {
       if (!latest || r.updatedAt > latest) latest = r.updatedAt;
     }
     return okJson(grouped, latest);
-  } catch {
+  } catch (e) {
+    console.error("[api] src/app/api/rates/all/route.ts:", e);
     return errJson("internal_error", "Failed to load rates.", 500);
   }
 }

@@ -28,7 +28,7 @@ flowchart LR
     FX[forex.com.pk]
     ER[open.er-api.com]
     CG[CoinGecko]
-    BN[Binance]
+    KR[Kraken]
     PSX[dps.psx.com.pk]
     CFG[config/fuel-fallback.json]
   end
@@ -131,7 +131,7 @@ names are shared with the frontend and must not change.
 | Silver | gold-api.com | Swissquote public feed |
 | Currency | forex.com.pk open + interbank tables | open.er-api.com (single reference rate) |
 | Fuel | `config/fuel-fallback.json` (OGRA schedule) | — |
-| Crypto | CoinGecko | Binance |
+| Crypto | CoinGecko | Kraken |
 | PSX | dps.psx.com.pk EOD feed | last good value → stale |
 
 Formulas: `TOLA_G = 11.664`, `TROY_OZ_G = 31.1034768`,

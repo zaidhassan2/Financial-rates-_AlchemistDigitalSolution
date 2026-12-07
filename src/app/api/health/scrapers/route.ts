@@ -8,7 +8,8 @@ export async function GET() {
   try {
     const feeds = await getFeedHealth();
     return okJson(feeds, null);
-  } catch {
+  } catch (e) {
+    console.error("[api] src/app/api/health/scrapers/route.ts:", e);
     // Never leak internal error details through the health endpoint.
     return errJson("internal_error", "Failed to load feed health.", 500);
   }

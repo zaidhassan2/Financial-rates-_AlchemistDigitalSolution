@@ -6,7 +6,7 @@ import { formulaGoldSarafa } from "./sources/metals/formula-pkr";
 import { forexComPkCurrency } from "./sources/currency/forex-com-pk";
 import { erApiCurrency } from "./sources/currency/er-api";
 import { coingeckoCrypto } from "./sources/crypto/coingecko";
-import { binanceCrypto } from "./sources/crypto/binance";
+import { krakenCrypto } from "./sources/crypto/kraken";
 import { staticFuel } from "./sources/fuel/static-config";
 import { psxKse100 } from "./sources/psx/dps-psx";
 
@@ -21,7 +21,7 @@ export const JOB_ADAPTERS: Record<JobName, SourceAdapter[]> = {
   silver: [goldApiSilver, swissquoteSilver],
   currency: [forexComPkCurrency, erApiCurrency],
   fuel: [staticFuel],
-  crypto: [coingeckoCrypto, binanceCrypto],
+  crypto: [coingeckoCrypto, krakenCrypto],
   psx: [psxKse100],
 };
 

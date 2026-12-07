@@ -76,6 +76,17 @@ export interface RatesStore {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** Hard cap per adapter attempt — slow sources must not stall the run. */
+const ADAPTER_TIMEOUT_MS = 8_000;
+
+function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
+  return Promise.race([
+    p,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error(`${label}: timed out after ${ms}ms`)), ms)
+    ),
+  ]);
+}
 
 function errMsg(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
@@ -189,10 +200,14 @@ export async function runJob(
 
   for (const adapter of adapters) {
     try {
-      const raw = await adapter.fetchRates({
-        usdPkrInterbank: usdPkr,
-        previous: previousByKey,
-      });
+      const raw = await withTimeout(
+        adapter.fetchRates({
+          usdPkrInterbank: usdPkr,
+          previous: previousByKey,
+        }),
+        ADAPTER_TIMEOUT_MS,
+        adapter.id
+      );
       const { accepted, issues } = validateBatch(raw, (r) =>
         previousByKey.get(`${r.symbol}|${r.marketScope}`)
       );
