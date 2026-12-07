@@ -1,0 +1,12 @@
+{
+  "source": "OGRA / published fuel price schedule",
+  "sourceUrl": "https://ogra.org.pk/",
+  "effective_date": "2026-11-16",
+  "note": "PKR per litre. Update effective_date and prices whenever OGRA revises the schedule. Until a machine-readable source exists these are the published static values.",
+  "prices": {
+    "PETROL": { "name": "Petrol (Super)", "price_pkr": 252.1 },
+    "HSD": { "name": "High-Speed Diesel", "price_pkr": 258.43 },
+    "KEROSENE": { "name": "Kerosene", "price_pkr": 164.98 },
+    "LDO": { "name": "Light Diesel", "price_pkr": 151.73 }
+  }
+}

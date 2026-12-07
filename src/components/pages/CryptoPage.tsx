@@ -23,11 +23,13 @@ export function CryptoPage() {
   );
   const [nonce, setNonce] = useState(0);
 
-  const reload = useCallback(() => setNonce((n) => n + 1), []);
+  const reload = useCallback(() => {
+    setState("loading");
+    setNonce((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
-    setState("loading");
 
     (async () => {
       const res = await fetchCategoryRates("crypto");

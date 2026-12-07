@@ -37,11 +37,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const statusButtonRef = useRef<HTMLButtonElement | null>(null);
   const [nonce, setNonce] = useState(0);
 
-  const reload = useCallback(() => setNonce((n) => n + 1), []);
+  const reload = useCallback(() => {
+    setTickerState("loading");
+    setNonce((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
-    setTickerState("loading");
 
     (async () => {
       const [tickerRes, healthRes] = await Promise.all([

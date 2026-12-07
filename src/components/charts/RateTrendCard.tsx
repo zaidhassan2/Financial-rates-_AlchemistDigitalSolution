@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ErrorBlock, OriginLabelBadge } from "@/components/common/StateCard";
+import { ErrorBlock } from "@/components/common/StateCard";
 import { fetchHistory } from "@/lib/api";
 import { formatNumber, formatPktTimeOnly } from "@/lib/rates/format";
 import type { History } from "@/lib/contract";
@@ -87,7 +87,6 @@ export function RateTrendCard({
 
   useEffect(() => {
     let cancelled = false;
-    setState("loading");
     fetchHistory(symbol, days, scope).then((res) => {
       if (cancelled) return;
       if ("error" in res) {
@@ -131,7 +130,12 @@ export function RateTrendCard({
           >
             <button
               type="button"
-              onClick={() => setDays(7)}
+              onClick={() => {
+                if (days !== 7) {
+                  setDays(7);
+                  setState("loading");
+                }
+              }}
               aria-pressed={days === 7}
               className={`min-h-[44px] px-2.5 text-[12px] font-semibold transition-colors ${
                 days === 7
@@ -143,7 +147,12 @@ export function RateTrendCard({
             </button>
             <button
               type="button"
-              onClick={() => setDays(30)}
+              onClick={() => {
+                if (days !== 30) {
+                  setDays(30);
+                  setState("loading");
+                }
+              }}
               aria-pressed={days === 30}
               className={`min-h-[44px] px-2.5 text-[12px] font-semibold transition-colors ${
                 days === 30

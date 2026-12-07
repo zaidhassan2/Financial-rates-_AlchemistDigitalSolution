@@ -20,7 +20,6 @@ const XAG_USD_OZ = 30.95;
 const USD_PKR = 278.45;
 
 const XAU_USD_G = usdPerOzToPerGram(XAU_USD_OZ);
-const XAG_USD_G = usdPerOzToPerGram(XAG_USD_OZ);
 
 const GOLD_24K_PKR_G = pkr24kPerGramFromSpot(XAU_USD_OZ, USD_PKR);
 const SILVER_PKR_G = pkr24kPerGramFromSpot(XAG_USD_OZ, USD_PKR);

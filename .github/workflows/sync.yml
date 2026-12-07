@@ -1,0 +1,28 @@
+name: Fast sync
+
+# Backup scheduler for the 15-minute fast sync group.
+# Primary scheduling should be an external cron (cron-job.org) hitting
+# POST /api/cron/sync?group=fast — GitHub Actions schedules can be delayed
+# or skipped during high load, so this is the fallback.
+
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger fast sync
+        env:
+          SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Missing SITE_URL or CRON_SECRET secrets" >&2
+            exit 1
+          fi
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "$SITE_URL/api/cron/sync?group=fast"

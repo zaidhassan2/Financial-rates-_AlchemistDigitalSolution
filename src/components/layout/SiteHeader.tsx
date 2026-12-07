@@ -88,9 +88,12 @@ export function SiteHeader({
   const { dotClass, statusTitle } = getWorstStatusDotColor(feeds, isDataStale);
   const effectiveTheme = mounted ? theme : "dark";
 
-  useEffect(() => {
+  // Close the mobile menu when the route changes (render-time adjustment).
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
     setMobileOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     if (!mobileOpen) return;

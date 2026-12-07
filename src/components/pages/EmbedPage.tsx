@@ -11,7 +11,11 @@ export function EmbedPage() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    setOrigin(window.location.origin);
+    const id = window.setTimeout(
+      () => setOrigin(window.location.origin),
+      0
+    );
+    return () => window.clearTimeout(id);
   }, []);
 
   const snippet = origin
