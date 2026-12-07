@@ -186,6 +186,32 @@ describe("runJob fallback behaviour", () => {
     expect(res.rates[0]?.priceUsd).toBe(4010);
   });
 
+  it("does not false-reject when pricePkr appears on a USD-priced rate", async () => {
+    const store = new MemStore();
+    // Previous BTC row: USD price only, no PKR yet.
+    await store.upsertRate({
+      category: "crypto", marketScope: "international", symbol: "BTC",
+      name: "Bitcoin", purityKarat: null, unit: "USD",
+      buyPrice: null, sellPrice: null, priceUsd: 46000, pricePkr: null,
+      changeValue: null, changePercent: null, sourceName: "old",
+      isEstimated: false, effectiveDate: null,
+    });
+    // New rate gains pricePkr — headline must stay USD-comparable.
+    const res = await runJob(
+      "crypto",
+      [adapter("cg", "primary", [{
+        ...sampleRate("BTC", 46500),
+        category: "crypto",
+        name: "Bitcoin",
+        unit: "USD",
+        pricePkr: 46500 * 276.75,
+      }])],
+      store
+    );
+    expect(res.status).toBe("success");
+    expect(res.recordsUpdated).toBe(1);
+  });
+
   it("computes 24h change from history when available", async () => {
     const store = new MemStore();
     const id = await store.upsertRate({

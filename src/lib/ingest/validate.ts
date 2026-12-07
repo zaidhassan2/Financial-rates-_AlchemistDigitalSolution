@@ -16,15 +16,25 @@ function isPositiveFinite(v: number | null | undefined): v is number {
   return typeof v === "number" && Number.isFinite(v) && v > 0;
 }
 
-/** The "headline" price used for move validation per rate. */
+/** Which price field is the headline for move/change comparisons. */
+export type HeadlineField = "priceUsd" | "pricePkr" | "sellPrice" | "buyPrice";
+
+/**
+ * The "headline" price used for move validation per rate.
+ * USD-first keeps crypto comparable before/after PKR conversion is added;
+ * PKR-only rates (currency, fuel, Sarafa) fall through to pricePkr.
+ */
+export function headlineField(rate: NormalizedRate): HeadlineField | null {
+  if (rate.priceUsd !== null) return "priceUsd";
+  if (rate.pricePkr !== null) return "pricePkr";
+  if (rate.sellPrice !== null) return "sellPrice";
+  if (rate.buyPrice !== null) return "buyPrice";
+  return null;
+}
+
 export function headlinePrice(rate: NormalizedRate): number | null {
-  return (
-    rate.pricePkr ??
-    rate.priceUsd ??
-    rate.sellPrice ??
-    rate.buyPrice ??
-    null
-  );
+  const field = headlineField(rate);
+  return field === null ? null : rate[field];
 }
 
 /**

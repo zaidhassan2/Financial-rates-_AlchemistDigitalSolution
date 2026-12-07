@@ -6,7 +6,7 @@ import type {
   SourceAdapter,
   SourceRole,
 } from "./types";
-import { headlinePrice, validateBatch } from "./validate";
+import { headlineField, headlinePrice, validateBatch } from "./validate";
 
 /**
  * Persistence boundary. The Supabase implementation lives in
@@ -118,12 +118,19 @@ async function computeChange(
   const cutoff = new Date(now.getTime() - DAY_MS).toISOString();
   const hist = rateId ? await store.historyValueBefore(rateId, cutoff) : null;
 
-  const baseline =
-    hist !== null
-      ? (rate.pricePkr !== null ? hist.pricePkr : hist.priceUsd)
-      : previous
-        ? (rate.pricePkr !== null ? previous.pricePkr : previous.priceUsd)
-        : null;
+  // Compare like-for-like: use the same field that produced the headline.
+  const field = headlineField(rate);
+  const pick = (
+    v: { priceUsd: number | null; pricePkr: number | null } | StoredRate | undefined
+  ): number | null => {
+    if (!v) return null;
+    if (field === "priceUsd") return v.priceUsd;
+    if (field === "pricePkr") return v.pricePkr;
+    // sellPrice/buyPrice aren't stored in history — fall back to pricePkr.
+    return v.pricePkr ?? v.priceUsd ?? null;
+  };
+
+  const baseline = hist !== null ? pick(hist) : pick(previous);
 
   if (baseline === null || baseline === undefined || baseline === 0) {
     return { changeValue: null, changePercent: null };
@@ -151,7 +158,9 @@ export async function runJob(
   let usdPkr = opts.usdPkrInterbank ?? null;
   for (const r of allRates) {
     const key = `${r.symbol}|${r.marketScope}`;
-    const head = r.pricePkr ?? r.priceUsd ?? r.sellPrice ?? r.buyPrice;
+    // Same precedence as validate.headlinePrice: USD first so crypto stays
+    // comparable before/after pricePkr starts being populated.
+    const head = r.priceUsd ?? r.pricePkr ?? r.sellPrice ?? r.buyPrice;
     if (head !== null && head !== undefined) {
       previousByKey.set(key, head);
       previousRowByKey.set(key, r);
