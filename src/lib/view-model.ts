@@ -45,6 +45,15 @@ export function originFromStatus(status: Status): FeedOrigin {
   return status;
 }
 
+export const EMPTY_GROUPED: Grouped = {
+  gold: { international: [], pakistan: [] },
+  silver: { international: [], pakistan: [] },
+  currency: { international: [], pakistan: [] },
+  fuel: { international: [], pakistan: [] },
+  crypto: { international: [], pakistan: [] },
+  psx: { international: [], pakistan: [] },
+};
+
 function directionOf(rate: Rate | null | undefined): DeltaDirection {
   return directionFromChange(rate?.changePercent ?? null);
 }

@@ -337,7 +337,9 @@ export function DashboardShell() {
         {/* Footer */}
         <footer className="mt-8 flex flex-col justify-between gap-2 border-t border-[var(--line)] pt-4 text-[12px] text-[var(--muted)] sm:flex-row sm:items-center">
           <p>{BRAND_CONFIG.disclaimer}</p>
-          <p>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <a href="/about" className="underline-offset-2 hover:text-[var(--ink)] hover:underline">About</a>
+            <a href="/embed" className="underline-offset-2 hover:text-[var(--ink)] hover:underline">Embed</a>
             {baseData.sourcesSummary}{" "}
             {baseData.lastSyncedAt
               ? `Last update: ${formatPktDateTime(baseData.lastSyncedAt)}.`

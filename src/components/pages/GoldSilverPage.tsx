@@ -7,7 +7,7 @@ import { GoldCalculatorCard } from "@/components/dashboard/GoldCalculatorCard";
 import { RateTrendCard } from "@/components/charts/RateTrendCard";
 import { ErrorBlock, SkeletonCard } from "@/components/common/StateCard";
 import { fetchCategoryRates } from "@/lib/api";
-import { buildMetalBoard } from "@/lib/view-model";
+import { buildMetalBoard, EMPTY_GROUPED } from "@/lib/view-model";
 import { EMPTY_DASHBOARD_PAYLOAD } from "@/lib/preview/ui-fixture";
 import type { Grouped } from "@/lib/contract";
 import type { BlockState, MetalBoardData } from "@/lib/rates/types";
@@ -170,11 +170,4 @@ export function GoldSilverPage() {
   );
 }
 
-const EMPTY_GROUPED: Grouped = {
-  gold: { international: [], pakistan: [] },
-  silver: { international: [], pakistan: [] },
-  currency: { international: [], pakistan: [] },
-  fuel: { international: [], pakistan: [] },
-  crypto: { international: [], pakistan: [] },
-  psx: { international: [], pakistan: [] },
-};
+
