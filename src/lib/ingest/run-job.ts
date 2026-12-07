@@ -218,7 +218,8 @@ export async function runJob(
         );
       }
       if (accepted.length === 0) {
-        lastError = `${adapter.id}: all ${raw.length} rates failed validation`;
+        const msg = `${adapter.id}: all ${raw.length} rates failed validation`;
+        lastError = lastError ? `${lastError} | ${msg}` : msg;
         continue;
       }
 
@@ -264,7 +265,8 @@ export async function runJob(
         errorMessage: null,
       });
     } catch (e) {
-      lastError = `${adapter.id}: ${errMsg(e)}`;
+      const msg = `${adapter.id}: ${errMsg(e)}`;
+      lastError = lastError ? `${lastError} | ${msg}` : msg;
       console.error(`[ingest] ${job}/${adapter.id} failed:`, e);
     }
   }

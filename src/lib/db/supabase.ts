@@ -70,8 +70,10 @@ function computeStatus(
   scope: Scope,
   now: number
 ): Status {
-  // Static published schedules keep their label regardless of age.
-  if (row.effective_date) return "static";
+  // 'static' is reserved for values from the static config file (fuel
+  // schedule). Scraped sources like forex.pk carry an effectiveDate for
+  // display but are still live/stale by freshness.
+  if (row.effective_date && category === "fuel") return "static";
   const maxAge = JOB_MAX_AGE_MIN[jobForRate(category, scope)];
   const ageMin = (now - new Date(row.updated_at).getTime()) / 60000;
   if (ageMin > maxAge) return "stale";

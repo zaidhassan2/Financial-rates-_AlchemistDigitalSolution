@@ -20,10 +20,12 @@ interface KrakenResponse {
   result?: Record<string, KrakenTicker>;
 }
 
-const PAIRS: { kraken: string; symbol: string; name: string }[] = [
-  { kraken: "XBTUSD", symbol: "BTC", name: "Bitcoin" },
-  { kraken: "ETHUSD", symbol: "ETH", name: "Ethereum" },
-  { kraken: "USDTZUSD", symbol: "USDT", name: "Tether" },
+// Kraken returns inconsistent pair keys (XXBTZUSD, XETHZUSD, USDTZUSD) —
+// try alternates when looking up the ticker.
+const PAIRS: { kraken: string[]; symbol: string; name: string }[] = [
+  { kraken: ["XXBTZUSD", "XBTUSD"], symbol: "BTC", name: "Bitcoin" },
+  { kraken: ["XETHZUSD", "ETHUSD"], symbol: "ETH", name: "Ethereum" },
+  { kraken: ["USDTZUSD", "USDTUSD"], symbol: "USDT", name: "Tether" },
 ];
 
 export const krakenCrypto: SourceAdapter = {
@@ -31,7 +33,7 @@ export const krakenCrypto: SourceAdapter = {
   role: "fallback",
   sourceName: "Kraken public API",
   async fetchRates(ctx): Promise<NormalizedRate[]> {
-    const pairParam = PAIRS.map((p) => p.kraken).join(",");
+    const pairParam = PAIRS.map((p) => p.kraken[0]).join(",");
     const data = await fetchJson<KrakenResponse>(
       `https://api.kraken.com/0/public/Ticker?pair=${pairParam}`
     );
@@ -41,11 +43,11 @@ export const krakenCrypto: SourceAdapter = {
     const result = data.result ?? {};
 
     return PAIRS.map((pair) => {
-      const t = result[pair.kraken];
+      const t = pair.kraken.map((k) => result[k]).find(Boolean);
       const usd = t?.c ? Number(t.c[0]) : NaN;
       const open = t?.o ? Number(t.o) : NaN;
       if (!Number.isFinite(usd) || usd <= 0) {
-        throw new Error(`kraken: missing price for ${pair.kraken}`);
+        throw new Error(`kraken: missing price for ${pair.kraken.join("/")}`);
       }
       const changePercent =
         Number.isFinite(open) && open > 0
