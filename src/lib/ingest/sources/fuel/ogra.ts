@@ -1,5 +1,4 @@
 import { load } from "cheerio";
-import { PDFParse } from "pdf-parse";
 import { fetchBuffer, fetchText } from "../../http";
 import { loadFuelConfig } from "./static-config";
 import type { NormalizedRate, SourceAdapter } from "../../types";
@@ -81,6 +80,9 @@ export function parsePublicationList(html: string): {
 }
 
 async function extractPdfText(pdf: Buffer): Promise<string> {
+  // Lazy import: pdf-parse/pdfjs is heavy and must never break module load
+  // of the shared jobs registry on serverless runtimes.
+  const { PDFParse } = await import("pdf-parse");
   const parser = new PDFParse({ data: new Uint8Array(pdf) });
   try {
     const result = await parser.getText();

@@ -16,6 +16,15 @@ function authorized(req: Request): boolean {
 }
 
 async function handle(req: Request) {
+  try {
+    return await handleInner(req);
+  } catch (e) {
+    console.error("[api] /api/cron/sync:", e);
+    return errJson("internal_error", "Sync run failed.", 500);
+  }
+}
+
+async function handleInner(req: Request) {
   if (!authorized(req)) {
     return errJson("unauthorized", "Invalid or missing cron secret.", 401);
   }
